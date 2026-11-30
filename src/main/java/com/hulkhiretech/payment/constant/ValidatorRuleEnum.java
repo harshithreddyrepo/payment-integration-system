@@ -1,12 +1,13 @@
 package com.hulkhiretech.payment.constant;
 
-import com.hulkhiretech.payment.service.impl.validator.ValidatorCheck1;
+import com.hulkhiretech.payment.exception.ValidationException;
+import com.hulkhiretech.payment.service.impl.validator.DuplicateTxnCheck;
 import com.hulkhiretech.payment.service.impl.validator.ValidatorCheck2;
 import com.hulkhiretech.payment.service.impl.validator.ValidatorCheck3;
 import com.hulkhiretech.payment.service.interfaces.validator.BusinessValidator;
 
 public enum ValidatorRuleEnum {
-	VALIDATOR_CHECK1(ValidatorCheck1.class),
+	VALIDATOR_CHECK1(DuplicateTxnCheck.class),
 	VALIDATOR_CHECK2(ValidatorCheck2.class),
 	VALIDATOR_CHECK3(ValidatorCheck3.class);
 
@@ -27,6 +28,6 @@ public enum ValidatorRuleEnum {
 			}
 		}
 
-		throw new RuntimeException("Unknown validator: " + validatorName);
+		throw new ValidationException(ErrorCodeEnum.UNKNOWN_VALIDATOR);
 	}
 }

@@ -11,6 +11,8 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import com.hulkhiretech.payment.constant.ErrorCodeEnum;
+import com.hulkhiretech.payment.exception.ValidationException;
 import com.hulkhiretech.payment.service.interfaces.HmacSHA256;
 
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +27,7 @@ public class HmacSHA256Impl implements HmacSHA256 {
 
 	public HmacSHA256Impl(@Value("${PAYMENT_SIGNATURE_SECRET:${payment.signature.secret}}") String signingSecret) {
 		if (signingSecret == null || signingSecret.isEmpty()) {
-			throw new RuntimeException("Payment signature secret must not be null or empty");
+			throw new ValidationException(ErrorCodeEnum.PAYMENT_SIGNATURE_NOT_CONFIGURED);
 		}
 		this.signingSecret = signingSecret;
 	}
@@ -34,7 +36,7 @@ public class HmacSHA256Impl implements HmacSHA256 {
 	public String generateHmacSignature(String data) {
 		log.debug("HmacSHA256Util.generateHmacSignature started");
 		if (data == null) {
-			throw new RuntimeException("Data must not be null");
+			throw new ValidationException(ErrorCodeEnum.DATA_MUST_NOT_BE_NULL);
 		}
 
 		try {
@@ -56,17 +58,17 @@ public class HmacSHA256Impl implements HmacSHA256 {
 			return signature;
 		} catch (GeneralSecurityException exception) {
 			log.error("HmacSHA256Util.generateHmacSignature failed", exception);
-			throw new RuntimeException("Unable to generate HMAC-SHA256 signature", exception);
+			throw new ValidationException(ErrorCodeEnum.HMAC_GENERATION_FAILED, exception);
 		}
 	}
 
 	@Override
 	public void verifySignature(String data, String signature) {
 		if (data == null) {
-			throw new RuntimeException("Data must not be null");
+			throw new ValidationException(ErrorCodeEnum.DATA_MUST_NOT_BE_NULL);
 		}
 		if (signature == null || signature.isEmpty()) {
-			throw new RuntimeException("Invalid HMAC signature");
+			throw invalidSignatureException();
 		}
 
 		String expectedSignature = generateHmacSignature(data);
@@ -75,7 +77,11 @@ public class HmacSHA256Impl implements HmacSHA256 {
 				signature.getBytes(StandardCharsets.US_ASCII));
 		if (!signaturesMatch) {
 			log.info("HMAC-Signature validation failed for request to {}");
-			throw new RuntimeException("Invalid HMAC signature");
+			throw invalidSignatureException();
 		}
+	}
+
+	private ValidationException invalidSignatureException() {
+		return new ValidationException(ErrorCodeEnum.INVALID_HMAC_SIGNATURE);
 	}
 }

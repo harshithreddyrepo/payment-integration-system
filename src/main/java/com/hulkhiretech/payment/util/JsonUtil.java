@@ -4,15 +4,14 @@ import java.io.IOException;
 
 import org.springframework.stereotype.Component;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
+import com.hulkhiretech.payment.dto.ErrorResponse;
 
-import lombok.extern.slf4j.Slf4j;
-
-@Slf4j
 @Component
 public class JsonUtil {
 
@@ -38,6 +37,14 @@ public class JsonUtil {
 
         // Serialize the tree into a compact JSON string
         return objectMapper.writeValueAsString(jsonNode);
+    }
+
+    public char[] convertObjectToJson(ErrorResponse errorResponse) throws JsonProcessingException {
+        if (errorResponse == null) {
+            return new char[0];
+        }
+
+        return objectMapper.writeValueAsString(errorResponse).toCharArray();
     }
 
 }

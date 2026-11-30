@@ -1,5 +1,7 @@
 package com.hulkhiretech.payment.service.interfaces;
 
+import com.hulkhiretech.payment.exception.ValidationException;
+
 public interface HmacSHA256 {
 
 	/**
@@ -8,7 +10,7 @@ public interface HmacSHA256 {
 	 *
 	 * @param data the input data; must not be {@code null}
 	 * @return the signature encoded as Base64
-	 * @throws RuntimeException if data is {@code null} or signature generation fails
+	 * @throws ValidationException if data is {@code null} or signature generation fails
 	 */
 	String generateHmacSignature(String data);
 
@@ -19,7 +21,7 @@ public interface HmacSHA256 {
 	 * @param data      the serialized request data
 	 * @param signature the supplied Base64 signature
 	 * @return
-	 * @throws RuntimeException if data is {@code null} or the supplied signature
+	 * @throws ValidationException if data is {@code null} or the supplied signature
 	 *                          is missing or does not match
 	 */
 	void verifySignature(String data, String signature);

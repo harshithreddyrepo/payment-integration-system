@@ -9,10 +9,12 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
-public class ValidatorCheck1 implements BusinessValidator {
+public class DuplicateTxnCheck implements BusinessValidator {
 
 	@Override
 	public void validate(PaymentReq paymentReq) {
-		log.info("ValidatorCheck1.validate called");
+		log.info("DuplicateTxnCheck.validate called");
+
+		
 	}
 }
