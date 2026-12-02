@@ -11,7 +11,11 @@ public enum ErrorCodeEnum {
 			"10005",
 			"Payment signature is not configured.",
 			HttpStatus.INTERNAL_SERVER_ERROR),
-	UNKNOWN_VALIDATOR("10006", "Configured validator is not recognized.", HttpStatus.INTERNAL_SERVER_ERROR);
+	UNKNOWN_VALIDATOR("10006", "Configured validator is not recognized.", HttpStatus.INTERNAL_SERVER_ERROR),
+	DUPLICATE_TRANSACTION_REFERENCE(
+			"10007",
+			"Duplicate transaction - Transaction has already processed",
+			HttpStatus.CONFLICT);
 
 	private final String errorCode;
 	private final String errorMessage;
